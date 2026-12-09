@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
-
+@org.springframework.context.annotation.Profile("legacy")
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 import java.util.Optional;
-
+@org.springframework.context.annotation.Profile("legacy")
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {

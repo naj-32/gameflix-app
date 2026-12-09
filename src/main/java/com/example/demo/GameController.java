@@ -3,7 +3,7 @@ package com.example.demo;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import java.util.List;
-
+@org.springframework.context.annotation.Profile("legacy")
 @RestController
 @RequestMapping("/api/games")
 public class GameController {
