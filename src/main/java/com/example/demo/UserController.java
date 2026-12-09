@@ -1,4 +1,3 @@
-
 package com.example.demo;
 
 import org.springframework.http.HttpStatus;
@@ -32,9 +31,42 @@ public class UserController {
                     .body(Map.of("error", "Unauthorized"));
         }
 
-        return ResponseEntity.ok(Map.of(
-                "id", user.get().getId(),
-                "email", user.get().getEmail()
-        ));
+        return ResponseEntity.ok(profile(user.get()));
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<?> updateProfile(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestBody Map<String, String> request) {
+
+        Optional<User> result =
+                userRepository.findByEmail(jwt.getSubject());
+
+        if (result.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Unauthorized"));
+        }
+
+        String name = request.get("displayName");
+
+        if (name == null || name.isBlank() || name.length() > 80) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Invalid display name"));
+        }
+
+        User user = result.get();
+        user.setDisplayName(name.trim());
+
+        return ResponseEntity.ok(
+                profile(userRepository.save(user)));
+    }
+
+    private Map<String, Object> profile(User user) {
+        return Map.of(
+                "id", user.getId(),
+                "email", user.getEmail(),
+                "displayName", user.getDisplayName() == null
+                        ? "" : user.getDisplayName()
+        );
     }
 }

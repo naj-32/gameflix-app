@@ -24,6 +24,7 @@ public class JwtService {
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject(user.getEmail())
+                .claim("role", "ADMIN".equals(user.getRole()) ? "ADMIN" : "USER")
                 .issuedAt(now)
                 .expiresAt(now.plus(1, ChronoUnit.HOURS))
                 .build();

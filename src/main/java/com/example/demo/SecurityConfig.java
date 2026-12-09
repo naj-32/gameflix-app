@@ -83,10 +83,33 @@ public class SecurityConfig {
                                 "/api/auth/register",
                                 "/api/auth/login"
                         ).permitAll()
+                        .requestMatchers(
+                                org.springframework.http.HttpMethod.GET,
+                                "/api/games",
+                                "/api/games/**"
+                        ).permitAll()
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers(
+                                "/", "/css/**", "/js/**", "/favicon.ico"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
-                .oauth2ResourceServer(oauth ->
-                        oauth.jwt(Customizer.withDefaults()))
+                .oauth2ResourceServer(oauth -> oauth.jwt(jwt ->
+                        jwt.jwtAuthenticationConverter(token -> {
+                            var converter = new org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter();
+
+                            converter.setJwtGrantedAuthoritiesConverter(claim -> {
+                                String role = claim.getClaimAsString("role");
+
+                                return java.util.List.of(
+                                        new org.springframework.security.core.authority.SimpleGrantedAuthority(
+                                                "ROLE_" + ("ADMIN".equals(role) ? "ADMIN" : "USER")
+                                        )
+                                );
+                            });
+
+                            return converter.convert(token);
+                        })))
                 .httpBasic(basic -> basic.disable())
                 .formLogin(form -> form.disable());
 

@@ -1,10 +1,194 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GameFlix | Discover Your Next Adventure</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script defer th:src="@{/js/app.js}"></script>
 </head>
 <body>
+
+<header>
+    <div class="logo" onclick="goHome()" role="button"
+         tabindex="0" onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goHome(); }">
+        GAME<span>FLIX</span>
+    </div>
+    <nav>
+        <button onclick="goHome()">Browse</button>
+        <button onclick="showPage('subscription')">Subscription</button>
+        <button onclick="showPage('profile')">My Account</button>
+        <button id="adminNav" hidden onclick="showPage('admin')">Admin</button>
+        <button id="loginNav" onclick="showPage('login')">Sign In</button>
+        <button id="logoutNav" hidden onclick="logout()">Sign Out</button>
+    </nav>
+</header>
+
+<main>
+
+    <div id="message" role="status"></div>
+
+    <section id="catalog" class="page">
+
+        <div class="hero">
+            <div class="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</div>
+            <h1>Unlimited worlds.<br>One subscription.</h1>
+            <p>Discover incredible games and find your next favorite.</p>
+            <button class="primary" onclick="showPage('subscription')">
+                Explore Memberships
+            </button>
+        </div>
+
+        <h2>Explore the Game Library</h2>
+
+        <div class="filters">
+            <input id="search" placeholder="Search games...">
+            <select id="genre">
+                <option value="">All Genres</option>
+                <option>Action</option>
+                <option>RPG</option>
+                <option>Racing</option>
+                <option>Simulation</option>
+                <option>Adventure</option>
+                <option>Fighting</option>
+            </select>
+            <button class="primary" onclick="loadGames()">Search</button>
+        </div>
+
+        <div id="gameGrid" class="game-grid"></div>
+
+    </section>
+
+    <section id="login" class="page" hidden>
+        <div class="form-card">
+            <h1>Welcome back</h1>
+            <p>Sign in to your GameFlix account.</p>
+            <form id="loginForm">
+                <label>Email</label>
+                <input id="loginEmail" type="email" required>
+                <label>Password</label>
+                <input id="loginPassword" type="password" required>
+                <button class="primary">Sign In</button>
+            </form>
+            <button onclick="showPage('register')">
+                Create an Account
+            </button>
+        </div>
+    </section>
+
+    <section id="register" class="page" hidden>
+        <div class="form-card">
+            <h1>Join GameFlix</h1>
+            <form id="registerForm">
+                <label>Email</label>
+                <input id="registerEmail" type="email" required>
+                <label>Password</label>
+                <input id="registerPassword" type="password"
+                       minlength="8" maxlength="64" required>
+                <button class="primary">Create Account</button>
+            </form>
+            <button onclick="showPage('login')">Back to Sign In</button>
+        </div>
+    </section>
+
+    <section id="profile" class="page" hidden>
+        <h1>My Account</h1>
+        <div class="panel">
+            <p id="profileEmail"></p>
+            <form id="profileForm">
+                <label>Display Name</label>
+                <input id="displayName" maxlength="80" required>
+                <button class="primary">Save Profile</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="subscription" class="page" hidden>
+        <h1>Choose Your Membership</h1>
+        <p id="currentPlan">Sign in to manage your subscription.</p>
+
+        <div class="plans">
+            <div class="panel">
+                <h2>Basic</h2>
+                <h1>$9.99</h1>
+                <p>Monthly membership</p>
+                <button class="primary" onclick="selectPlan('Basic')">
+                    Select Basic
+                </button>
+            </div>
+            <div class="panel featured">
+                <h2>Standard</h2>
+                <h1>$14.99</h1>
+                <p>Monthly membership</p>
+                <button class="primary" onclick="selectPlan('Standard')">
+                    Select Standard
+                </button>
+            </div>
+            <div class="panel">
+                <h2>Premium</h2>
+                <h1>$19.99</h1>
+                <p>Monthly membership</p>
+                <button class="primary" onclick="selectPlan('Premium')">
+                    Select Premium
+                </button>
+            </div>
+        </div>
+
+        <p>Prototype only. No actual payments are processed.</p>
+
+        <button class="danger" onclick="cancelPlan()">
+            Cancel Subscription
+        </button>
+    </section>
+
+    <section id="admin" class="page" hidden>
+        <h1>Admin Dashboard</h1>
+
+        <div class="panel">
+            <h2>Manage Game Catalog</h2>
+
+            <form id="gameForm">
+                <input id="gameId" type="hidden">
+                <input id="gameTitle" placeholder="Game title" required>
+                <input id="gameGenre" placeholder="Genre" required>
+                <input id="gameDeveloper" placeholder="Developer">
+                <input id="gamePlatform" placeholder="Platform">
+                <input id="gameImage" placeholder="Image URL">
+                <textarea id="gameDescription"
+                          placeholder="Description"></textarea>
+
+                <button class="primary">Save Game</button>
+                <button type="button" onclick="clearGameForm()">
+                    Clear Form
+                </button>
+            </form>
+
+            <div id="adminGames"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Registered Users</h2>
+            <div id="adminUsers"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Manage Subscriptions</h2>
+            <div id="adminSubscriptions"></div>
+        </div>
+    </section>
+
+</main>
+
+<dialog id="gameDialog">
+    <div id="gameDetails"></div>
+    <button onclick="document.getElementById('gameDialog').close()">
+        Close
+    </button>
+</dialog>
+
+<footer>
+    GameFlix &copy; 2026 | HCDD 412 Project
+</footer>
 
 </body>
 </html>
